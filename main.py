@@ -260,13 +260,21 @@ class Main(Star):
     @filter.command("mcs")
     async def mcs(self, message: AstrMessageEvent):
         """查mc服务器"""
-        message_str = message.message_str
-        if message_str == "mcs":
-            return CommandResult().error("查 Minecraft 服务器。格式: /mcs [服务器地址]")
-        ip = message_str.replace("mcs", "").strip()
-        url = f"https://api.mcsrvstat.us/2/{ip}"
+        args = message.message_str.split()[1:]
+        bedrock = bool(args) and args[0].lower() == "bedrock"
+        if bedrock:
+            args = args[1:]
+        if len(args) != 1:
+            return CommandResult().error("格式: /mcs [bedrock] <服务器地址[:端口]>")
+
+        ip = args[0]
+        endpoint = "bedrock/3" if bedrock else "2"
+        url = f"https://api.mcsrvstat.us/{endpoint}/{ip}"
+        headers = {
+            "User-Agent": "AstrBot-Plugin-Essential (https://github.com/Soulter/astrbot_plugin_essential)"
+        }
         async with aiohttp.ClientSession() as session:
-            async with session.get(url) as resp:
+            async with session.get(url, headers=headers) as resp:
                 if resp.status != 200:
                     return CommandResult().error("请求失败")
                 data = await resp.json()
@@ -296,8 +304,11 @@ class Main(Star):
         if "players" in data:
             players = f"{data['players']['online']}/{data['players']['max']}"
 
-            if "list" in data["players"]:
-                name_list = data["players"]["list"]
+            for player in data["players"].get("list") or []:
+                # v2 返回玩家名，v3 返回包含 name 的对象。
+                name = player.get("name") if isinstance(player, dict) else player
+                if isinstance(name, str) and name:
+                    name_list.append(name)
 
         if "version" in data:
             version = str(data["version"])
@@ -308,7 +319,8 @@ class Main(Star):
         if name_list:
             name_list_str = "\n".join(name_list)
         if not name_list_str:
-            name_list_str = "无玩家在线"
+            online = data.get("players", {}).get("online")
+            name_list_str = "无玩家在线" if online == 0 else "未提供玩家名单"
 
         result_text = (
             "【查询结果】\n"
