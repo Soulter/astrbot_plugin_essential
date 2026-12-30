@@ -265,7 +265,7 @@ class Main(Star):
         if bedrock:
             args = args[1:]
         if len(args) != 1:
-            return CommandResult().error("格式: /mcs [bedrock] <服务器地址[:端口]>")
+            return CommandResult().message("格式: /mcs [bedrock] <服务器地址[:端口]>")
 
         ip = args[0]
         endpoint = "bedrock/3" if bedrock else "2"
