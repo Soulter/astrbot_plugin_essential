@@ -18,7 +18,8 @@ plugin i https://github.com/Soulter/goodplugins
 - `moe`即可调用随机动漫图片
 - `喜报 <你的内容>`
 - `悲报 <你的内容>`
-- `mcs`: `mcs <minecraft服务器地址>`即可查询服务器状态
+- `mcs <服务器地址>`：查询 Minecraft Java 版服务器状态
+- `mcs bedrock <服务器地址>`：查询 Minecraft 基岩版服务器状态，例如 `/mcs bedrock play.example.org:19132`。端口可省略。
 - `一言`即可调用一言
 - `今天吃什么`：随机选择吃什么
   - `今天吃什么 添加 美食1 美食2 ...`：添加美食
